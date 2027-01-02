@@ -1,0 +1,66 @@
+{
+  "tagOwners": {
+    "tag:pve": [
+      "autogroup:admin",
+      "tag:pve"
+    ],
+    "tag:pbs": [
+      "autogroup:admin",
+      "tag:pbs"
+    ],
+    "tag:k3s-prod": [
+      "autogroup:admin",
+      "tag:k3s-prod"
+    ],
+    "tag:k3s-dev": [
+      "autogroup:admin"
+    ],
+    "tag:k8s-operator-prod": [
+      "autogroup:admin"
+    ],
+    "tag:k8s-prod": [
+      "autogroup:admin",
+      "tag:k8s-operator-prod"
+    ],
+    "tag:k8s-operator-dev": [
+      "autogroup:admin"
+    ],
+    "tag:k8s-dev": [
+      "autogroup:admin",
+      "tag:k8s-operator-dev"
+    ]
+  },
+  "grants": [
+    {
+      "src": [
+        "autogroup:admin"
+      ],
+      "dst": [
+        "*"
+      ],
+      "ip": [
+        "*"
+      ]
+    },
+    {
+      "src": [
+        "autogroup:admin"
+      ],
+      "dst": [
+        "tag:k8s-operator-prod",
+        "tag:k8s-operator-dev"
+      ],
+      "app": {
+        "tailscale.com/cap/kubernetes": [
+          {
+            "impersonate": {
+              "groups": [
+                "system:masters"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
