@@ -1,0 +1,16 @@
+[tools]
+sops = "latest"
+age = "latest"
+opentofu = "1.13.11"
+
+[tasks.tofu]
+description = "Run OpenTofu on an environment, with its secrets."
+usage = '''
+arg "<env>" help="Environment: a folder of tofu/envs" { choices "dev" "prod" "tailnet" }
+arg "[args]..." help="OpenTofu command and flags" var=#true
+'''
+dir = "{{config_root}}/tofu/envs"
+run = '''
+cd "$usage_env"
+sops exec-env "{{config_root}}/secrets/$usage_env.sops.yaml" "tofu init -input=false >/dev/null && tofu $usage_args"
+'''
