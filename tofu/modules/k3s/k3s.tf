@@ -18,8 +18,8 @@ locals {
 
   tailscale_names = {
     for name, n in var.k3s_nodes : name => compact([
-      "${name}-${var.env}",
-      var.tailnet_domain == null ? "" : "${name}-${var.env}.${var.tailnet_domain}",
+      "${name}${var.suffix}",
+      var.tailnet_domain == null ? "" : "${name}${var.suffix}.${var.tailnet_domain}",
     ])
   }
 

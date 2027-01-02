@@ -8,19 +8,19 @@
       "autogroup:admin",
       "tag:pbs"
     ],
-    "tag:k3s-prod": [
+    "tag:k3s": [
       "autogroup:admin",
-      "tag:k3s-prod"
+      "tag:k3s"
     ],
     "tag:k3s-dev": [
       "autogroup:admin"
     ],
-    "tag:k8s-operator-prod": [
+    "tag:k8s-operator": [
       "autogroup:admin"
     ],
-    "tag:k8s-prod": [
+    "tag:k8s": [
       "autogroup:admin",
-      "tag:k8s-operator-prod"
+      "tag:k8s-operator"
     ],
     "tag:k8s-operator-dev": [
       "autogroup:admin"
@@ -32,8 +32,8 @@
   },
   "autoApprovers": {
     "services": {
-      "tag:k8s-prod": [
-        "tag:k8s-prod"
+      "tag:k8s": [
+        "tag:k8s"
       ],
       "tag:k8s-dev": [
         "tag:k8s-dev"
@@ -57,7 +57,7 @@
         "autogroup:admin"
       ],
       "dst": [
-        "tag:k8s-operator-prod",
+        "tag:k8s-operator",
         "tag:k8s-operator-dev"
       ],
       "app": {

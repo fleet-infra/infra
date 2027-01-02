@@ -1,10 +1,11 @@
-variable "env" {
-  description = "The environment."
+variable "suffix" {
+  description = "Ends the names of the nodes on the tailnet: empty in prod."
   type        = string
+  default     = ""
 
   validation {
-    condition     = can(regex("^[a-z0-9-]+$", var.env))
-    error_message = "An environment's name is lowercase letters, digits and dashes."
+    condition     = can(regex("^(-[a-z0-9]+)*$", var.suffix))
+    error_message = "A suffix is a dash, then lowercase letters and digits."
   }
 }
 

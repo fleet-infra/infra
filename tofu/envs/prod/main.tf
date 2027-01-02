@@ -35,12 +35,11 @@ module "tailscale_keys" {
   source = "../../modules/tailscale-keys"
 
   machines = keys(local.k3s_nodes)
-  tags     = ["tag:k3s-prod"]
+  tags     = ["tag:k3s"]
 }
 
 module "k3s" {
   source = "../../modules/k3s"
-  env    = "prod"
 
   k3s_nodes  = local.k3s_nodes
   protection = true

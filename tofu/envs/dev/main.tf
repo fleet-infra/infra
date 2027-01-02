@@ -29,7 +29,7 @@ module "tailscale_keys" {
 
 module "k3s" {
   source = "../../modules/k3s"
-  env    = "dev"
+  suffix = "-dev"
 
   k3s_nodes = local.k3s_nodes
 
