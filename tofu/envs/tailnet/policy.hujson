@@ -30,6 +30,16 @@
       "tag:k8s-operator-dev"
     ]
   },
+  "autoApprovers": {
+    "services": {
+      "tag:k8s-prod": [
+        "tag:k8s-prod"
+      ],
+      "tag:k8s-dev": [
+        "tag:k8s-dev"
+      ]
+    }
+  },
   "grants": [
     {
       "src": [
