@@ -1,0 +1,90 @@
+variant: fcos
+version: 1.5.0
+
+passwd:
+  users:
+    - name: core
+      ssh_authorized_keys: ${jsonencode(ssh_authorized_keys)}
+
+storage:
+  files:
+    - path: /etc/hostname
+      mode: 0644
+      contents:
+        inline: ${hostname}
+    - path: /etc/NetworkManager/system-connections/lan.nmconnection
+      mode: 0600
+      contents:
+        inline: |
+          [connection]
+          id=lan
+          type=ethernet
+
+          [ipv4]
+          method=manual
+          address1=${address},${gateway}
+          dns=${dns};
+
+          [ipv6]
+          method=disabled
+    - path: /etc/rancher/k3s/config.yaml
+      mode: 0600
+      contents:
+        inline: ${jsonencode(k3s_config)}
+%{ if tailscale ~}
+    - path: /etc/tailscale/authkey
+      mode: 0600
+      contents:
+        inline: ${jsonencode(tailscale_authkey)}
+%{ endif ~}
+
+systemd:
+  units:
+    - name: ${service}.service
+      enabled: true
+
+%{ if tailscale ~}
+    - name: tailscaled.service
+      enabled: true
+
+    - name: tailscale-join.service
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Join the tailnet with the key Ignition wrote, then delete it
+        ConditionPathExists=/etc/tailscale/authkey
+        After=tailscaled.service network-online.target
+        Wants=tailscaled.service network-online.target
+
+        [Service]
+        Type=oneshot
+        Restart=on-failure
+        RestartSec=30
+        ExecStart=/usr/bin/tailscale up --auth-key=file:/etc/tailscale/authkey --hostname=${tailscale_hostname}
+        ExecStart=/usr/bin/rm /etc/tailscale/authkey
+
+        [Install]
+        WantedBy=multi-user.target
+
+%{ endif ~}
+    - name: atomic-update-reboot.service
+      contents: |
+        [Unit]
+        Description=Reboot into the staged update
+        ConditionPathExists=/run/ostree/staged-deployment
+
+        [Service]
+        Type=oneshot
+        ExecStart=/usr/bin/systemctl reboot
+
+    - name: atomic-update-reboot.timer
+      enabled: true
+      contents: |
+        [Unit]
+        Description=Weekly reboot into the staged update
+
+        [Timer]
+        OnCalendar=Wed 04:30 Europe/Paris
+
+        [Install]
+        WantedBy=timers.target
