@@ -110,6 +110,8 @@ resource "proxmox_virtual_environment_vm" "k3s" {
   network_device {
     bridge  = var.bridge
     vlan_id = var.vlan_id
+
+    firewall = true
   }
 
   initialization {
