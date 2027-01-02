@@ -14,3 +14,21 @@ run = '''
 cd "$usage_env"
 sops exec-env "{{config_root}}/secrets/$usage_env.sops.yaml" "tofu init -input=false >/dev/null && tofu $usage_args"
 '''
+
+[tasks.node]
+description = "Prepare a Proxmox VE node, or a Backup Server with --type pbs."
+usage = '''
+arg "<env>" help="Environment of the node" { choices "dev" "prod" }
+arg "<host>" help="SSH address of the node, logged in as root"
+flag "--type <type>" help="Proxmox product on the node" default="pve" { choices "pve" "pbs" }
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+secret=""
+if [[ $usage_env == prod ]]; then
+  secret=$(sops decrypt --extract '["TAILSCALE_OAUTH_CLIENT_SECRET"]' "{{config_root}}/secrets/prod.sops.yaml")
+fi
+{ printf 'SSH_KEY=%q\nTS_OAUTH_SECRET=%q\n' "$(cat "{{config_root}}/ssh.pub")" "$secret"; cat "{{config_root}}/scripts/common.sh" "{{config_root}}/scripts/$usage_type-node.sh"; } |
+  ssh "root@$usage_host" 'f=$(mktemp) && cat >"$f" && bash "$f" '"$usage_env"'; s=$?; rm -f "$f"; exit $s'
+'''
