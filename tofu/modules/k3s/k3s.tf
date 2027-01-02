@@ -10,7 +10,7 @@ locals {
   k3s_config = {
     for name, n in var.k3s_nodes : name => merge(
       { token = random_password.k3s_token.result, selinux = true },
-      n.role == "server" ? { secrets-encryption = true } : {},
+      n.role == "server" ? { secrets-encryption = true, disable = ["traefik"] } : {},
       n.role == "server" && contains(keys(var.tailscale_authkeys), name) ? { tls-san = local.tailscale_names[name] } : {},
       name == local.k3s_init ? { cluster-init = true } : { server = local.k3s_url },
     )
